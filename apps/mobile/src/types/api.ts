@@ -1,0 +1,40 @@
+// Mirrors the Pydantic schemas in services/api/app/schemas.py.
+// Later: generate this file from the API's OpenAPI schema.
+
+export type Slot = 'top' | 'outerwear' | 'bottom' | 'shoes' | 'accessory' | 'one_piece';
+
+export interface Item {
+  id: string;
+  category: string;
+  slot: Slot;
+  colors: string[];
+  pattern: string | null;
+  material: string | null;
+  formality: number | null;
+  seasons: string[];
+  cutout_url: string | null;
+  status: 'active' | 'laundry' | 'donated';
+}
+
+export interface Scan {
+  id: string;
+  status: 'uploaded' | 'processing' | 'done' | 'failed';
+  upload_url?: string;
+  item_ids: string[];
+}
+
+export interface OutfitSuggestion {
+  item_ids: string[];
+  reason: string;
+}
+
+export interface Deal {
+  product_id: string;
+  title: string;
+  brand: string | null;
+  price: number;
+  currency: string;
+  affiliate_url: string;
+  image_url: string | null;
+  below_target: boolean;
+}
