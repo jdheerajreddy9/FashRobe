@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import deals, items, scans, stylist
+from app.routers import deals, items, me, scans, stylist
 
 
 @asynccontextmanager
@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="FashRobe API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-for router in (items.router, scans.router, stylist.router, deals.router):
+for router in (me.router, items.router, scans.router, stylist.router, deals.router):
     app.include_router(router)
 
 

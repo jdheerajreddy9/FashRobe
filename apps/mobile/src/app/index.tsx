@@ -10,6 +10,7 @@ import { ScanCamera } from '@/components/wardrobe/scan-camera';
 import { Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { useAvatar } from '@/lib/avatar-store';
+import { supabase } from '@/lib/supabase';
 
 export default function WardrobeScreen() {
   const [scanning, setScanning] = useState(false);
@@ -52,6 +53,12 @@ export default function WardrobeScreen() {
           <ItemCard key={item.id} item={item} onPress={() => equip(item)} />
         ))}
       </View>
+
+      {supabase && (
+        <Pressable onPress={() => supabase?.auth.signOut()}>
+          <ThemedText type="linkPrimary">Sign out</ThemedText>
+        </Pressable>
+      )}
     </Screen>
   );
 }
