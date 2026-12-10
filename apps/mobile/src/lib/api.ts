@@ -1,3 +1,4 @@
+import { accessToken } from '@/lib/supabase';
 import type { Deal, Item, OutfitSuggestion, Scan } from '@/types/api';
 
 // Set EXPO_PUBLIC_API_URL in apps/mobile/.env, e.g. http://192.168.1.20:8000
@@ -5,17 +6,24 @@ import type { Deal, Item, OutfitSuggestion, Scan } from '@/types/api';
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await accessToken();
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init?.headers,
+    },
   });
   if (!res.ok) {
     throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status}`);
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
 export const api = {
+  deleteAccount: () => request<void>('/v1/me', { method: 'DELETE' }),
   listItems: () => request<Item[]>('/v1/items'),
   createScan: () => request<Scan>('/v1/scans', { method: 'POST' }),
   completeScan: (id: string) => request<Scan>(`/v1/scans/${id}/complete`, { method: 'POST' }),

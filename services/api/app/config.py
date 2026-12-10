@@ -24,7 +24,10 @@ class Settings(BaseSettings):
     segmentation_url: str | None = None
     segmentation_token: str | None = None
 
-    # Single-user MVP: every request acts as this user until auth lands.
+    # Supabase Auth. When supabase_url is unset the API runs in dev mode and
+    # every request acts as dev_user_id (no login needed for local testing).
+    supabase_url: str | None = None  # e.g. https://abcd1234.supabase.co
+    supabase_jwt_audience: str = "authenticated"
     dev_user_id: str = "00000000-0000-0000-0000-000000000001"
 
 
