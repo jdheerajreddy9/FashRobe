@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
@@ -6,11 +7,15 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { useAvatar } from '@/lib/avatar-store';
+import { equippedFromIds } from '@/lib/outfit';
 
 const OCCASIONS = ['Office', 'Casual', 'Date night', 'Wedding', 'Gym', 'Travel'];
 
 export default function StylistScreen() {
   const suggest = useMutation({ mutationFn: api.suggestOutfits });
+  const items = useQuery({ queryKey: ['items'], queryFn: api.listItems });
+  const setAll = useAvatar((s) => s.setAll);
 
   return (
     <Screen title="Stylist">
@@ -35,6 +40,13 @@ export default function StylistScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {outfit.item_ids.length} items
           </ThemedText>
+          <Pressable
+            onPress={() => {
+              setAll(equippedFromIds(items.data ?? [], outfit.item_ids));
+              router.navigate('/avatar');
+            }}>
+            <ThemedText type="linkPrimary">Try it on</ThemedText>
+          </Pressable>
         </ThemedView>
       ))}
     </Screen>

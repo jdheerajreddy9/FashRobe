@@ -9,6 +9,7 @@ interface AvatarState {
   equip: (item: Item) => void;
   unequip: (slot: Slot) => void;
   clear: () => void;
+  setAll: (equipped: Equipped) => void;
 }
 
 /** What the avatar is currently wearing, one item per slot. */
@@ -33,4 +34,5 @@ export const useAvatar = create<AvatarState>((set) => ({
       return { equipped };
     }),
   clear: () => set({ equipped: {} }),
+  setAll: (equipped) => set({ equipped }),
 }));

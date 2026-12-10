@@ -4,6 +4,8 @@ An AI fashion stylist and wardrobe app: scan your clothes into a catalogue,
 dress a game-style avatar with them, get outfits for any occasion from what
 you own, spot wardrobe gaps, and track deals from affordable US retailers.
 
+![Avatar body shapes, skin tones and hair, two wearing test garments](docs/avatar-preview.png)
+
 Plan: [FashRobe: product and technical plan](https://claude.ai/artifact/3hBeCtXkMQHsV268Mx9MYP)
 
 ## Layout
@@ -65,12 +67,11 @@ Without it, scans still work but items arrive with basic tags.
 - Supabase login (6-digit email code) with a dev mode that skips it; Alembic migrations
 
 - Scan flow: camera, signed upload, SAM 3 cut-outs per garment (once deployed), colour tagging, review screen to fix tags
-- Wardrobe grid, tap to equip on a placeholder 2D avatar with slots
+- Avatar: original 2D character drawn with Skia (4 body shapes, 6 skin tones, 5 hairstyles) wearing your scanned cut-outs; slot menu with item carousel, randomise, saved looks, "Try it on" from the stylist
 - Stylist: rule-based outfit candidates ranked and explained by Claude
 - Deals: data model, US retailer list and source interface; no live feeds yet
 
 ## Next milestones
 
-1. Skia avatar renderer with real body templates
-2. Gap analysis and on-device body analysis (MediaPipe)
-3. First deal source (FlexOffers or Sovrn Commerce) and price alerts
+1. Gap analysis and on-device body analysis (MediaPipe)
+2. First deal source (FlexOffers or Sovrn Commerce) and price alerts
