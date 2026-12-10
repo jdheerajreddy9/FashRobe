@@ -4,7 +4,7 @@ import uuid
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 Slot = Literal["top", "outerwear", "bottom", "shoes", "accessory", "one_piece"]
 
@@ -30,7 +30,7 @@ class ItemUpdate(BaseModel):
     colors: list[str] | None = None
     pattern: str | None = None
     material: str | None = None
-    formality: int | None = None
+    formality: int | None = Field(default=None, ge=1, le=5)
     seasons: list[str] | None = None
     status: Literal["active", "laundry", "donated"] | None = None
 

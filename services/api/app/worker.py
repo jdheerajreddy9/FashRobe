@@ -55,7 +55,12 @@ async def refresh_prices(ctx: dict) -> None:
     """Milestone 6: pull current prices for watched products from deal sources."""
 
 
+async def startup(ctx: dict) -> None:
+    storage.ensure_bucket()
+
+
 class WorkerSettings:
     functions = [process_scan]
+    on_startup = startup
     cron_jobs = [cron(refresh_prices, hour={0, 6, 12, 18}, minute=0)]
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

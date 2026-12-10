@@ -1,7 +1,8 @@
 """Attribute tagging and embeddings with Marqo-FashionSigLIP (Apache-2.0).
 
 Install the optional ML extras to enable it:  uv sync --group ml
-Without them, `tag` falls back to the segmentation label so the pipeline runs.
+Without them, `tag` uses the segmentation label for the category and reads the
+main colours straight from the cut-out's pixels.
 """
 
 from dataclasses import dataclass, field
@@ -85,7 +86,37 @@ def _best(image_features, labels: list[str], prefix: str, k: int = 1) -> list[st
     return [labels[i] for i in probs.topk(k).indices.tolist()]
 
 
+# Reference RGB values for naming a garment's colours without ML.
+COLOR_RGB: dict[str, tuple[int, int, int]] = {
+    "black": (25, 25, 25), "white": (240, 240, 240), "grey": (128, 128, 128), "navy": (30, 40, 80),
+    "blue": (50, 90, 190), "light blue": (150, 190, 230), "beige": (215, 195, 160), "brown": (110, 70, 40),
+    "olive": (100, 105, 50), "green": (50, 140, 70), "red": (190, 35, 40), "burgundy": (110, 25, 40),
+    "pink": (235, 150, 180), "yellow": (235, 205, 60), "orange": (235, 125, 40), "purple": (110, 60, 150),
+}  # fmt: skip
+
+
+def dominant_colors(png: bytes, k: int = 2) -> list[str]:
+    """Name the k most common colours among the cut-out's opaque pixels."""
+    import io
+    from collections import Counter
+
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(png)).convert("RGBA")
+    img.thumbnail((96, 96))
+    counts: Counter[str] = Counter()
+    for r, g, b, a in img.getdata():
+        if a < 128:
+            continue
+        name = min(COLOR_RGB, key=lambda c: sum((x - y) ** 2 for x, y in zip((r, g, b), COLOR_RGB[c], strict=True)))
+        counts[name] += 1
+    total = sum(counts.values()) or 1
+    # Keep a second colour only if it covers a real share of the garment.
+    return [c for i, (c, n) in enumerate(counts.most_common(k)) if i == 0 or n / total > 0.2]
+
+
 def tag(png: bytes, hint: str = "unknown") -> Tags:
+    known = hint if hint in CATEGORIES else None
     try:
         import io
 
@@ -94,13 +125,14 @@ def tag(png: bytes, hint: str = "unknown") -> Tags:
 
         model, preprocess, _ = _model()
     except ImportError:
-        category = hint if hint in CATEGORIES else "unknown"
-        return Tags(category=category, slot=CATEGORIES.get(category, "top"))
+        category = known or "unknown"
+        return Tags(category=category, slot=CATEGORIES.get(category, "top"), colors=dominant_colors(png))
 
     image = preprocess(Image.open(io.BytesIO(png)).convert("RGB")).unsqueeze(0)
     with torch.no_grad():
         features = model.encode_image(image, normalize=True)
-    category = _best(features, list(CATEGORIES), "a photo of a")[0]
+    # SAM 3's label is usually right; fall back to zero-shot only when it had none.
+    category = known or _best(features, list(CATEGORIES), "a photo of a")[0]
     return Tags(
         category=category,
         slot=CATEGORIES[category],

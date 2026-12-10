@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://fashrobe:fashrobe@localhost:5432/fashrobe"
     redis_url: str = "redis://localhost:6379"
 
-    # S3-compatible object storage (MinIO locally, Cloudflare R2 in production).
-    s3_endpoint_url: str = "http://localhost:9000"
+    # S3-compatible object storage (SeaweedFS locally, Cloudflare R2 in production).
+    s3_endpoint_url: str = "http://localhost:8333"
     s3_public_endpoint_url: str | None = None  # what the phone uses, if different
     s3_bucket: str = "fashrobe"
     s3_access_key: str = "fashrobe"

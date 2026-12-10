@@ -1,5 +1,5 @@
 import { accessToken } from '@/lib/supabase';
-import type { Deal, Item, OutfitSuggestion, Scan } from '@/types/api';
+import type { Deal, Item, ItemUpdate, OutfitSuggestion, Scan } from '@/types/api';
 
 // Set EXPO_PUBLIC_API_URL in apps/mobile/.env, e.g. http://192.168.1.20:8000
 // (use your computer's LAN IP so a real phone can reach the API).
@@ -25,6 +25,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   deleteAccount: () => request<void>('/v1/me', { method: 'DELETE' }),
   listItems: () => request<Item[]>('/v1/items'),
+  updateItem: (id: string, patch: ItemUpdate) =>
+    request<Item>(`/v1/items/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   createScan: () => request<Scan>('/v1/scans', { method: 'POST' }),
   completeScan: (id: string) => request<Scan>(`/v1/scans/${id}/complete`, { method: 'POST' }),
   getScan: (id: string) => request<Scan>(`/v1/scans/${id}`),

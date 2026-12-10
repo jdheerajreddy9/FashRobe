@@ -16,6 +16,10 @@ export interface Item {
   status: 'active' | 'laundry' | 'donated';
 }
 
+export type ItemUpdate = Partial<
+  Pick<Item, 'category' | 'slot' | 'colors' | 'pattern' | 'material' | 'formality' | 'seasons' | 'status'>
+>;
+
 export interface Scan {
   id: string;
   status: 'uploaded' | 'processing' | 'done' | 'failed';

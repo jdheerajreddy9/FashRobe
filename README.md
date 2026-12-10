@@ -12,7 +12,8 @@ Plan: [FashRobe: product and technical plan](https://claude.ai/artifact/3hBeCtXk
 | --- | --- |
 | `apps/mobile` | Expo (React Native, TypeScript) app: Wardrobe, Avatar, Stylist, Deals tabs |
 | `services/api` | FastAPI backend and arq background worker (Python 3.12, uv) |
-| `docker-compose.yml` | Postgres + pgvector, Redis, MinIO for local development |
+| `services/segmenter` | SAM 3 garment segmentation on a Modal GPU |
+| `docker-compose.yml` | Postgres + pgvector, Redis, SeaweedFS (S3) for local development |
 
 ## Run it locally
 
@@ -42,6 +43,20 @@ New table or column: edit `app/models.py`, then `uv run alembic revision --autog
 
 Claude credentials: run `ant auth login` (or set `ANTHROPIC_API_KEY` in `services/api/.env`).
 
+### Turn on SAM 3 scanning (optional)
+
+Without it, each photo becomes one item. With it, every garment in a photo is
+found and cut out. Costs about a cent per scan, inside Modal's free monthly credit.
+
+1. Create a free [Modal](https://modal.com) account and set a $0 spending limit in its billing settings.
+2. Create a free [Hugging Face](https://huggingface.co) account, open
+   [facebook/sam3](https://huggingface.co/facebook/sam3) and accept the licence, then make a read token.
+3. In Modal, add a secret named `huggingface` with `HF_TOKEN` set to that token.
+4. Deploy: `cd services/segmenter && uv sync && uv run modal setup && uv run modal deploy app.py`.
+   Copy the endpoint URL it prints.
+5. In Modal, create a proxy auth token. In `services/api/.env` set
+   `SEGMENTATION_URL=<endpoint URL>` and `SEGMENTATION_TOKEN=<token id>.<token secret>`.
+
 Optional ML tagging with Marqo-FashionSigLIP: `uv sync --group ml` (downloads PyTorch).
 Without it, scans still work but items arrive with basic tags.
 
@@ -49,14 +64,13 @@ Without it, scans still work but items arrive with basic tags.
 
 - Supabase login (6-digit email code) with a dev mode that skips it; Alembic migrations
 
-- Scan flow: camera, signed upload to storage, worker job that creates items
+- Scan flow: camera, signed upload, SAM 3 cut-outs per garment (once deployed), colour tagging, review screen to fix tags
 - Wardrobe grid, tap to equip on a placeholder 2D avatar with slots
 - Stylist: rule-based outfit candidates ranked and explained by Claude
 - Deals: data model, US retailer list and source interface; no live feeds yet
 
 ## Next milestones
 
-1. SAM 3 segmentation endpoint on Modal; tag review screen
-2. Skia avatar renderer with real body templates
-3. Gap analysis and on-device body analysis (MediaPipe)
-4. First deal source (FlexOffers or Sovrn Commerce) and price alerts
+1. Skia avatar renderer with real body templates
+2. Gap analysis and on-device body analysis (MediaPipe)
+3. First deal source (FlexOffers or Sovrn Commerce) and price alerts

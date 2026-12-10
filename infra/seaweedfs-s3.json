@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "fashrobe",
+      "credentials": [{ "accessKey": "fashrobe", "secretKey": "fashrobe-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
