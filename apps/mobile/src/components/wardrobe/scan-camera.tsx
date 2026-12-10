@@ -8,16 +8,20 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { api, uploadPhoto } from '@/lib/api';
 
+import { ScanReview } from './scan-review';
+
 /**
  * Takes a photo of one or more garments, uploads it to object storage via a
  * signed URL, and asks the API to process it. Segmentation and tagging run in
- * the backend worker; the wardrobe list refreshes when the user returns.
+ * the backend worker, then the user reviews the tags (ScanReview).
  */
 export function ScanCamera({ onDone }: { onDone: () => void }) {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<string | null>(null);
 
+  if (reviewing) return <ScanReview scanId={reviewing} onDone={() => setReviewing(null)} />;
   if (!permission) return <View />;
 
   if (!permission.granted) {
@@ -39,7 +43,8 @@ export function ScanCamera({ onDone }: { onDone: () => void }) {
       const scan = await api.createScan();
       if (scan.upload_url) await uploadPhoto(scan.upload_url, photo.uri);
       await api.completeScan(scan.id);
-      setStatus('Got it. Tagging in the background.');
+      setStatus(null);
+      setReviewing(scan.id);
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Scan failed');
     }

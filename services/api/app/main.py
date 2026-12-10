@@ -5,12 +5,14 @@ from arq.connections import RedisSettings
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import storage
 from app.config import get_settings
 from app.routers import deals, items, me, scans, stylist
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    storage.ensure_bucket()
     app.state.queue = await create_pool(RedisSettings.from_dsn(get_settings().redis_url))
     yield
     await app.state.queue.aclose()

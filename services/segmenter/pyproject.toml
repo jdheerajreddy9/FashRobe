@@ -1,0 +1,19 @@
+[project]
+name = "fashrobe-segmenter"
+version = "0.1.0"
+description = "SAM 3 garment segmentation, deployed on Modal"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["modal>=1.0", "numpy>=2", "pillow>=11", "pytest>=8", "ruff>=0.15"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -43,3 +43,14 @@ def get_bytes(key: str) -> bytes:
 
 def put_bytes(key: str, data: bytes, content_type: str = "image/png") -> None:
     _client().put_object(Bucket=get_settings().s3_bucket, Key=key, Body=data, ContentType=content_type)
+
+
+def ensure_bucket() -> None:
+    """Create the bucket if it doesn't exist (local dev; R2 buckets are made in its dashboard)."""
+    from botocore.exceptions import ClientError
+
+    bucket = get_settings().s3_bucket
+    try:
+        _client().head_bucket(Bucket=bucket)
+    except ClientError:
+        _client().create_bucket(Bucket=bucket)
