@@ -1,5 +1,5 @@
 import { accessToken } from '@/lib/supabase';
-import type { Deal, Item, ItemUpdate, OutfitSuggestion, Scan } from '@/types/api';
+import type { AvatarLook, Deal, Item, ItemUpdate, Outfit, OutfitSuggestion, Scan } from '@/types/api';
 
 // Set EXPO_PUBLIC_API_URL in apps/mobile/.env, e.g. http://192.168.1.20:8000
 // (use your computer's LAN IP so a real phone can reach the API).
@@ -36,6 +36,12 @@ export const api = {
       body: JSON.stringify({ occasion }),
     }),
   listDeals: () => request<Deal[]>('/v1/deals'),
+  getAvatar: () => request<AvatarLook>('/v1/avatar'),
+  putAvatar: (look: AvatarLook) => request<AvatarLook>('/v1/avatar', { method: 'PUT', body: JSON.stringify(look) }),
+  listOutfits: () => request<Outfit[]>('/v1/outfits'),
+  saveOutfit: (item_ids: string[], name?: string) =>
+    request<Outfit>('/v1/outfits', { method: 'POST', body: JSON.stringify({ item_ids, name }) }),
+  deleteOutfit: (id: string) => request<void>(`/v1/outfits/${id}`, { method: 'DELETE' }),
 };
 
 /** Upload a local photo to the signed URL the API returned. */

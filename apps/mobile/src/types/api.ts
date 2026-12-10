@@ -42,3 +42,21 @@ export interface Deal {
   image_url: string | null;
   below_target: boolean;
 }
+
+export type BodyShape = 'slim' | 'regular' | 'curvy' | 'broad';
+export type Hair = 'buzz' | 'short' | 'long' | 'bun' | 'curly';
+
+export interface AvatarLook {
+  body_shape: BodyShape;
+  skin_tone: string; // #RRGGBB
+  hair: Hair;
+  hair_color: string; // #RRGGBB
+}
+
+export interface Outfit {
+  id: string;
+  name: string | null;
+  item_ids: string[];
+  occasion: string | null;
+  source: 'ai' | 'manual';
+}

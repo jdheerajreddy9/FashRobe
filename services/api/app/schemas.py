@@ -61,3 +61,28 @@ class DealOut(BaseModel):
     affiliate_url: str
     image_url: str | None
     below_target: bool
+
+
+BodyShape = Literal["slim", "regular", "curvy", "broad"]
+Hair = Literal["buzz", "short", "long", "bun", "curly"]
+
+
+class AvatarLook(BaseModel):
+    body_shape: BodyShape = "regular"
+    skin_tone: str = Field(default="#C68E6A", pattern=r"^#[0-9A-Fa-f]{6}$")
+    hair: Hair = "short"
+    hair_color: str = Field(default="#2B1D14", pattern=r"^#[0-9A-Fa-f]{6}$")
+
+
+class OutfitIn(BaseModel):
+    name: str | None = Field(default=None, max_length=60)
+    item_ids: list[uuid.UUID] = Field(min_length=1, max_length=8)
+    occasion: str | None = None
+
+
+class OutfitOut(BaseModel):
+    id: uuid.UUID
+    name: str | None
+    item_ids: list[uuid.UUID]
+    occasion: str | None
+    source: Literal["ai", "manual"]
